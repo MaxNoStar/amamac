@@ -130,7 +130,9 @@ final class LibraryRadioController {
     /// `count` random collection songs this round has not played, saving the round.
     private func pick(_ count: Int, avoiding: Set<Int64>) async -> [PlaylistItem] {
         if pool == nil {
-            let roots = env.collectionFolders.map(\.path).filter { FileManager.default.fileExists(atPath: $0) }
+            // Only folders that are connected; with no folders set up, every track.
+            let folders = env.collectionFolders.map(\.path)
+            let roots = folders.isEmpty ? nil : folders.filter { FileManager.default.fileExists(atPath: $0) }
             pool = try? await store.pool(roots: roots)
         }
         guard let pool, !pool.isEmpty else { return [] }

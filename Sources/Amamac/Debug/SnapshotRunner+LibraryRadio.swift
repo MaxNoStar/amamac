@@ -17,7 +17,11 @@ extension SnapshotRunner {
 
         await radio.start()
         await Snapshotter.waitUntil(timeout: 5) { player.currentTime > 0.2 && counts().upcoming == LibraryRadioController.upcomingCount }
-        guard player.source === source, radio.isPlaying else { fail("library radio did not start") }
+        guard player.source === source, radio.isPlaying else {
+            fail("library radio did not start: source \(player.source.kind), state \(player.state), "
+                 + "track \(player.currentItem?.track.displayTitle ?? "none") at \(player.currentTime), "
+                 + "list \(counts()), message \(radio.message ?? "none")")
+        }
         guard env.playlist.order == playlistOrder, env.playlist.activeID == playlistActive else {
             fail("library radio changed the playlist")
         }
