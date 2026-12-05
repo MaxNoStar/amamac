@@ -1,3 +1,4 @@
+import AmamacBase
 import AmamacDatabase
 import Foundation
 import GRDB
@@ -20,8 +21,7 @@ public struct LibraryRadioStore: Sendable {
             }
         }
         guard let roots else { return rows.map(\.id) }
-        let prefixes = roots.map { $0.hasSuffix("/") ? $0 : $0 + "/" }
-        return rows.compactMap { row in prefixes.contains(where: row.path.hasPrefix) ? row.id : nil }
+        return rows.compactMap { row in roots.contains { Paths.isInside(row.path, folder: $0) } ? row.id : nil }
     }
 
     private struct TrackPath: Sendable {

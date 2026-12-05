@@ -72,6 +72,8 @@ struct LibraryRadioTests {
         #expect(try await store.pool(roots: nil).count == 4)
         let reachable = try await store.pool(roots: ["/Volumes/Music", "/Users/me/Music/"])
         #expect(reachable == [ids[0], ids[1], ids[3]])
+        // Folder paths with doubled or trailing slashes still match.
+        #expect(try await store.pool(roots: ["/Volumes//Music/", "/Users/me/./Music"]) == [ids[0], ids[1], ids[3]])
         #expect(try await store.pool(roots: []).isEmpty)
     }
 
