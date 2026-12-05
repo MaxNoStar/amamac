@@ -72,7 +72,10 @@ final class PlaylistPaneController: NSViewController, NSTableViewDataSource, NST
         scroll.drawsBackground = true
         scroll.borderType = .noBorder
 
-        let banner = NSHostingView(rootView: DynamicModeBanner(mode: env.dynamicMode))
+        let banner = NSHostingView(rootView: VStack(spacing: 0) {
+            PlayingFromBanner(player: env.player) { [weak env] kind in env?.router?.showPlaybackSource(kind) }
+            DynamicModeBanner(mode: env.dynamicMode)
+        })
         banner.sizingOptions = [.intrinsicContentSize]
         banner.safeAreaRegions = []
         for v in [sortBar, searchBar, banner, scroll, bottomBar] {

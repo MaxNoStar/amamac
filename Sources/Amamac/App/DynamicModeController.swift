@@ -70,12 +70,12 @@ final class DynamicModeController {
         universe = nil
     }
 
-    /// The playing item while playback is active, otherwise the playlist's active item (the player
-    /// keeps its last item after Stop).
+    /// The playing item while the playlist plays, otherwise the playlist's active item (the player
+    /// keeps its last item after Stop, and Songs or Library Radio may be playing instead).
     private var activeIndex: Int? {
         let player = env.player
-        let id = (player.isActive ? player.currentItem?.id : nil) ?? env.playlist.activeID
-        return id.flatMap { env.playlist.index(of: $0) }
+        let playing = player.isActive && player.source === player.playlistSource ? player.currentItem?.id : nil
+        return (playing ?? env.playlist.activeID).flatMap { env.playlist.index(of: $0) }
     }
 
     /// Replaces everything after the current track with new picks.
@@ -101,18 +101,17 @@ final class DynamicModeController {
             }
             guard let universe, self.active == active else { return }
             let model = env.playlist
-            if let index = activeIndex, index > previousCount {
-                model.remove(Set(model.order.prefix(index - previousCount)))
-            }
+            let window = DynamicWindow.plan(count: model.count, activeIndex: activeIndex, previous: previousCount,
+                                            upcoming: upcomingCount)
+            if window.trimFront > 0 { model.remove(Set(model.order.prefix(window.trimFront))) }
+            guard window.add > 0 else { return }
             let index = activeIndex ?? -1
-            let upcoming = model.count - index - 1
-            guard upcoming < upcomingCount else { return }
             let items = model.items
             let history = items.prefix(max(0, index + 1)).compactMap(\.track.id)
             let existing = Set(items.compactMap(\.track.id))
             let generator = DynamicGenerator(bias: active.bias, universe: universe)
             var rng = SystemRandomNumberGenerator()
-            let ids = generator.generate(count: upcomingCount - upcoming, history: Array(history), existing: existing,
+            let ids = generator.generate(count: window.add, history: Array(history), existing: existing,
                                          allowDuplicates: allowDuplicates, rng: &rng)
             let tracks = (try? await env.database.tracks(ids: ids)) ?? []
             model.append(tracks.map { $0.playlistItem() })

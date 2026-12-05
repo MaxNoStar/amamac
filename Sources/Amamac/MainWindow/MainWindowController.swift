@@ -377,6 +377,13 @@ extension MainWindowController: AppRouter {
         return mediaSources.page(for: category)
     }
 
+    func showPlaybackSource(_ kind: PlaybackSource.Kind) {
+        switch kind {
+        case .playlist: showActiveTrack()
+        case .songs, .libraryRadio: break
+        }
+    }
+
     func showDropTargets(for session: NSDraggingSession) { context.dropper.show(for: session) }
     func hideDropTargets() { context.dropper.hide() }
 }

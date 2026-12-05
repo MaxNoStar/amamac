@@ -21,9 +21,17 @@ final class PlayerController {
     /// Incremented when statistics of the current track change (rating, play count).
     var statisticsRevision = 0
 
-    @ObservationIgnored let model: PlaylistModel
-    @ObservationIgnored let proxy: PlaylistProxy
-    @ObservationIgnored let navigator: PlaylistNavigator
+    /// Where playback comes from: the playlist, the Songs list or Library Radio.
+    private(set) var source: PlaybackSource
+    @ObservationIgnored let playlistSource: PlaybackSource
+    @ObservationIgnored let songsSource = PlaybackSource(kind: .songs)
+    @ObservationIgnored let radioSource = PlaybackSource(kind: .libraryRadio)
+    /// The current source's list, order and navigation.
+    var model: PlaylistModel { source.model }
+    var proxy: PlaylistProxy { source.proxy }
+    var navigator: PlaylistNavigator { source.navigator }
+    /// What the Songs list showed when it was last played, so a relaunch can rebuild it.
+    @ObservationIgnored var songsListState: SongListState?
     @ObservationIgnored let database: LibraryDatabase
     @ObservationIgnored let settings: AppSettings
     @ObservationIgnored let status: StatusCenter
@@ -65,11 +73,9 @@ final class PlayerController {
         case streamTitleChanged
     }
 
-    init(model: PlaylistModel, proxy: PlaylistProxy, navigator: PlaylistNavigator, database: LibraryDatabase,
-         settings: AppSettings, status: StatusCenter) {
-        self.model = model
-        self.proxy = proxy
-        self.navigator = navigator
+    init(playlist: PlaybackSource, database: LibraryDatabase, settings: AppSettings, status: StatusCenter) {
+        playlistSource = playlist
+        source = playlist
         self.database = database
         self.settings = settings
         self.status = status
@@ -84,13 +90,7 @@ final class PlayerController {
             guard let events = self?.stream.events else { return }
             for await event in events { self?.handle(event, from: .stream) }
         }
-        model.observe { [weak self] change in
-            switch change {
-            case .queueChanged, .stopAfterChanged: self?.updateUpcoming()
-            default: break
-            }
-        }
-        proxy.onChange { [weak self] in self?.updateUpcoming() }
+        observeSources()
         appliedGainSettings = gainSettings
         appliedCrossfade = settings.crossfadePolicy
         startFollowingRoute()
@@ -139,17 +139,6 @@ final class PlayerController {
 
     // MARK: Transport
 
-    /// Plays a specific playlist item (double-click, Return).
-    func play(_ id: PlaylistItemID, startAt position: TimeInterval = 0) {
-        guard let item = model.item(id) else { return }
-        userChangedPlayback()
-        failedItems.remove(id)
-        consecutiveErrors = 0
-        finishSession(reachedEnd: false)
-        navigator.commitAdvance(to: id)
-        start(item, at: position)
-    }
-
     /// Play / Pause toggle; starts the active (or first) item when stopped.
     func playPause() {
         switch state {
@@ -161,9 +150,9 @@ final class PlayerController {
 
     func playFromStop() {
         if let active = model.activeID, model.contains(active) {
-            play(active)
+            play(active, in: source)
         } else if let next = navigator.nextIgnoringStopAfter() {
-            play(next)
+            play(next, in: source)
         }
     }
 
@@ -232,7 +221,7 @@ final class PlayerController {
                 return
             }
         }
-        play(id)
+        play(id, in: source)
     }
 
     func previous() {
@@ -298,6 +287,12 @@ final class PlayerController {
     func toggleStopAfterCurrent() {
         guard let id = currentItem?.id ?? model.activeID else { return }
         model.setStopAfter(model.stopAfterID == id ? nil : id)
+    }
+
+    /// Makes `new` the source that Next, Previous and the end of a track follow.
+    func select(_ new: PlaybackSource) {
+        guard new !== source else { return }
+        source = new
     }
 
     // MARK: Engine plumbing

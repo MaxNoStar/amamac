@@ -18,7 +18,7 @@ extension PlayerController {
     }
 
     func statisticsUpdated(trackId: Int64, _ stats: TrackStatistics) {
-        model.updateTrack(id: trackId) { $0.statistics = stats }
+        updateTrack(id: trackId) { $0.statistics = stats }
         if currentItem?.track.id == trackId { currentItem?.statistics = stats }
         statisticsRevision += 1
         writeStatisticsToFile(trackId: trackId, stats)
@@ -35,7 +35,8 @@ extension PlayerController {
     /// Optional: mirrors rating and play count into the file's FMPS tags.
     private func writeStatisticsToFile(trackId: Int64, _ stats: TrackStatistics) {
         guard settings.bool(AppSettings.Key.writeStatisticsToFile),
-              let path = model.items.first(where: { $0.track.id == trackId })?.track.path ?? (currentItem?.track.id == trackId ? currentItem?.track.path : nil)
+              let path = sources.lazy.compactMap({ $0.model.items.first { $0.track.id == trackId } }).first?.track.path
+                ?? (currentItem?.track.id == trackId ? currentItem?.track.path : nil)
         else { return }
         willWriteFile?(path)
         let rating = stats.rating, plays = stats.playCount

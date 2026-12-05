@@ -1,3 +1,4 @@
+import AmamacPlaylist
 import AppKit
 
 /// Navigation in the main window, for features that should not know its panes
@@ -16,6 +17,10 @@ protocol AppRouter: AnyObject {
     /// Shows Media Sources at a root category and returns its page.
     @discardableResult
     func showMediaSources(_ category: MediaCategory) -> NSViewController
+
+    /// Shows where the player plays from: the playlist's active track, the Songs applet or the
+    /// Library Radio card.
+    func showPlaybackSource(_ kind: PlaybackSource.Kind)
 
     /// Shows or hides the Pop-Up Dropper over the Context pane while tracks are dragged.
     func showDropTargets(for session: NSDraggingSession)

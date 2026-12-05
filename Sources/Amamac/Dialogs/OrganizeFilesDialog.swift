@@ -51,7 +51,7 @@ final class OrganizeModel {
             let result = await Organizer.execute(moves, overwrite: overwrite, scanner: scanner)
             for move in result.moved {
                 guard let id = move.trackId else { continue }
-                env.playlist.updateTrack(id: id) { item in
+                env.player.updateTrack(id: id) { item in
                     item.track.path = move.destination
                     item.url = URL(fileURLWithPath: move.destination)
                 }

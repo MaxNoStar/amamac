@@ -53,8 +53,8 @@ final class AppEnvironment {
         navigator = PlaylistNavigator(proxy: proxy)
         navigator.progression = settings.trackProgression
         navigator.favor = settings.favor
-        player = PlayerController(model: playlist, proxy: proxy, navigator: navigator, database: database, settings: settings,
-                                  status: status)
+        player = PlayerController(playlist: PlaybackSource(kind: .playlist, model: playlist, proxy: proxy, navigator: navigator),
+                                  database: database, settings: settings, status: status)
         http = HTTPClient(cacheDirectory: cacheDirectory.appendingPathComponent("http"), configuration: httpConfiguration)
         remoteImages = RemoteImageCache(http: http)
         bookmarks = BookmarkStore(database: database)

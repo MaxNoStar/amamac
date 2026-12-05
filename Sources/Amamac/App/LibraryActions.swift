@@ -143,12 +143,13 @@ final class LibraryActions: NSObject {
         }
     }
 
-    /// Re-reads tracks after edits and updates the playlist, the player and the browsers.
+    /// Re-reads tracks after edits and updates the playlist, the Songs and radio lists, the player
+    /// and the browsers.
     func tracksChanged(ids: [Int64]) {
         guard !ids.isEmpty else { return }
         let fresh = (try? env.database.tracks(ids: ids)) ?? []
         for t in fresh {
-            env.playlist.updateTrack(id: t.track.id!) { item in
+            env.player.updateTrack(id: t.track.id!) { item in
                 item.track = t.track
                 item.statistics = t.statistics
                 item.url = t.track.url
