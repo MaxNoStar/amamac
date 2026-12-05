@@ -33,8 +33,8 @@ DerivedData lives in `~/Library/Developer/Xcode/DerivedData/Amamac-cli` (not ins
   | `AmamacDatabase` | `LibraryDatabase` (`writer` is package-only), migrations `"v1"` (as shipped), `"v2"` (drops lyrics) and `"v3"` (release and original dates, grouping, ISRC), records, collection queries, query → SQL | Query, GRDB |
   | `AmamacTagLib` | Objective-C++ helper over TagLib: exact ID3v2 TDRC/TDOR/TSRC and MP4 ©day/ORIGINALDATE/ISRC, which SFBAudioEngine can't write as given | TagLib |
   | `AmamacLibrary` | scanner, watcher, tags (`TagChanges`, `TagReader`, `TagWriter`), tag edit sessions, track numbering, editing, Organize, covers, statistics (`StatisticsStore`) | Database, TagLib helper, SFBAudioEngine |
-  | `AmamacPlaylist` | model, proxy, navigator, layouts, playlist files, session, saved playlists, bookmarks | Library |
-  | `AmamacDynamic` | biases, dynamic playlists, the generator, `GeneratorStore` | Query, Database |
+  | `AmamacPlaylist` | model, proxy, navigator, layouts, playlist files, session, saved playlists, bookmarks, `PlaybackSource`, `SongList` (the Songs applet's list), `SongPlayOrder` | Library |
+  | `AmamacDynamic` | biases, dynamic playlists, the generator, `GeneratorStore`, Library Radio's `RadioCycle`, `DynamicWindow` and `LibraryRadioStore` | Query, Database |
   | `AmamacPlayback` | local engine (two decks for crossfades), `PlaybackDecoder` (one format, ReplayGain in the samples), stream engine, engine bridge, crossfader, watchdog, event log, EQ, devices, route monitor, call pause policy, spectrum tap, analyzer bar dynamics | Models, SFBAudioEngine |
   | `AmamacWeb` | `HTTPClient`, Wikipedia, MusicBrainz and covers, radio-browser | Database |
   | `AmamacPodcasts` | feeds, OPML, `PodcastService`, directory | Web, FeedKit |
@@ -66,6 +66,9 @@ DerivedData lives in `~/Library/Developer/Xcode/DerivedData/Amamac-cli` (not ins
   `AppDelegate` forwards to at the end of the responder chain; `make snapshot` checks every one.
 - Automation options (`--snapshot`, `--perf`, `--selftest-decoders`, `--canary`) exist only in
   Debug builds; Release honours `--data-dir` only.
+- The player plays from one of three `PlaybackSource`s: the playlist, the Songs list or Library
+  Radio. Next and the end of a track stay in the current source; the queue belongs to the
+  playlist. Songs and the radio never change the playlist.
 
 ## Concurrency rules
 - In the app target every closure literal is inferred `@MainActor`. Closures that the system calls

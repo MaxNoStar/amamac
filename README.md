@@ -112,7 +112,11 @@ lot about them, and has no accounts, ads or subscriptions.
   M3U/PLS/XSPF/ASX, dynamic playlists with biases and the Automated Playlist Generator.
 - 🎛️ **Context**: Current Track, Albums, Wikipedia and a spectrum analyzer with seven styles
   (Block, Neon bars, Mirror, Halo, Aurora, LED matrix, Waterfall) and four colour palettes.
-- 📻 **Internet**: radio stations from radio-browser.info; podcasts with downloads and OPML.
+- 🎼 **Songs**: every song in one sortable list, like the old iTunes screen, with a
+  Genre/Artist/Album browser, search, Shuffle and Repeat, and the columns you choose.
+  Double-click a song and it plays on down the list, leaving your playlist alone.
+- 📻 **Internet**: Library Radio, your whole collection at random with no repeats until
+  everything has played; radio stations from radio-browser.info; podcasts with downloads and OPML.
 - 🖥️ **Desktop**: on-screen display, menu bar icon, global shortcuts, notifications, bookmarks and
   `amamac://` links, a Files browser.
 

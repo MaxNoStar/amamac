@@ -343,3 +343,35 @@ let outside data run code or read files, but these were fixed, each with a test:
   the play count staying out of the file), `ReleaseDateTests`, `TagEditSessionTests`, migration
   v3 in `PersistedFormatTests`. `make snapshot` edits and saves an MP3 through the editor and
   captures it for one track, several tracks and Summary.
+
+## 0.1.8 — Songs and Library Radio
+- **Playback sources**: the player plays from the playlist, the Songs list or Library Radio
+  (`PlaybackSource` in AmamacPlaylist, each its own model, proxy and navigator), so gapless
+  joins, crossfades, ReplayGain, statistics, Next/Previous and the watchdog work the same for
+  all three. Next and the end of a track stay in the current source; the queue belongs to the
+  playlist. A "Playing from Songs / Library Radio" banner above the playlist has Show and Back to
+  Playlist. The session saves the source, the track and the position, and "resume playback"
+  carries on from Songs or the radio (`PlaybackResume`; old sessions still load).
+- **Songs applet** (`Context/Applets/Songs/`): every collection song in one table with a header,
+  as in iTunes. Click a header to sort, again to reverse; right-click it to choose columns
+  (order, widths and the sort are remembered, Album Order goes back to album order). A
+  Genre/Artist/Album column browser narrows the list (a genre narrows the artists and albums, an
+  artist the albums; double-click plays the selection), and the search field takes the
+  Collection's filter language. Double-click or Return plays from that row and leaves the
+  playlist alone; playback carries on down the list until paused. Shuffle (no repeats until the
+  list has played) and Repeat (Off, All, One) belong to the list. The row menu has Play, Add to
+  Playlist, Replace Playlist, Queue, Rating, Edit Track Details, Organize Files, Show in Finder
+  and Move to Trash; rows drag like collection tracks. When Songs is the only expanded applet it
+  fills the pane. `SongList` builds the list (sorting with the playlist's column comparators,
+  ties by album artist, album, disc and track).
+- **Library Radio** (top of Internet › Internet Radio): the whole collection at random, endlessly,
+  from its own source, with what plays now and next, Play/Stop and Skip. It keeps five played
+  songs for Previous and ten coming up (`DynamicWindow`, shared with dynamic playlists), passes
+  over folders that aren't connected, and repeats nothing until most of the library has played,
+  also across relaunches (`RadioCycle`, saved by `LibraryRadioStore`).
+- Tests: `SongListTests`, `LibraryRadioTests` (`RadioCycle`, `DynamicWindow`, the pool with
+  unreachable folders and untidy folder paths), the session's backward compatibility in
+  `PersistedFormatTests`. `make snapshot` checks the Songs applet (row count, sorting, the genre
+  browser, search, playing from a row with the playlist unchanged, Next following the list,
+  Shuffle and Repeat) and Library Radio (starting, the playlist unchanged, five back and ten
+  ahead, no repeats over three skips), and captures both.
