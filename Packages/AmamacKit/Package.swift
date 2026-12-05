@@ -29,7 +29,7 @@ let modules: [Target] = [
     module("AmamacQuery", ["AmamacBase", "AmamacModels"]),
     module("AmamacDatabase", ["AmamacBase", "AmamacModels", "AmamacQuery", grdb]),
     module("AmamacLibrary", ["AmamacBase", "AmamacModels", "AmamacDatabase", "AmamacTagLib", grdb, sfbAudioEngine]),
-    module("AmamacPlaylist", ["AmamacBase", "AmamacModels", "AmamacDatabase", "AmamacLibrary", grdb]),
+    module("AmamacPlaylist", ["AmamacBase", "AmamacModels", "AmamacQuery", "AmamacDatabase", "AmamacLibrary", grdb]),
     module("AmamacDynamic", ["AmamacBase", "AmamacModels", "AmamacQuery", "AmamacDatabase", grdb]),
     module("AmamacPlayback", ["AmamacModels", sfbAudioEngine]),
     module("AmamacWeb", ["AmamacBase", "AmamacModels", "AmamacDatabase", grdb]),

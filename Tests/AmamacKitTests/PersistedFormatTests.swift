@@ -5,6 +5,7 @@ import Testing
 @testable import AmamacDatabase
 @testable import AmamacLibrary
 @testable import AmamacModels
+@testable import AmamacPlaylist
 @testable import AmamacWeb
 
 /// Pins what earlier versions wrote to disk: the schema and its migration name, cache file names,
@@ -135,5 +136,33 @@ struct PersistedFormatTests {
         #expect(bare.albumKey == "\u{1F}solo")
         #expect(bare.displayAlbum == "Unknown Album")
         #expect(bare.displayTitle == "1 ")
+    }
+
+    /// Sessions saved before 0.1.8 have no `resume`; they must still restore the playlist.
+    @Test func sessionsWithoutResumeStillDecode() throws {
+        let old = """
+            {"entries":[{"id":"8E1C6A52-3F0B-4C47-9D59-2E3C1F7A0B11","trackId":4,"url":"file:///m/a.flac",
+            "source":"collection"}],"activeID":"8E1C6A52-3F0B-4C47-9D59-2E3C1F7A0B11","queue":[],
+            "position":12.5,"wasPlaying":true}
+            """
+        let session = try JSONDecoder().decode(PlaylistLoader.Session.self, from: Data(old.utf8))
+        #expect(session.entries.count == 1)
+        #expect(session.wasPlaying)
+        #expect(session.resume == nil)
+    }
+
+    /// The names a session stores for Songs and Library Radio are part of the saved format.
+    @Test func playbackResumeNamesAreUnchanged() throws {
+        let songs = PlaybackResume(source: .songs, trackID: 4, position: 3,
+                                   songList: SongListState(genre: "rock", search: "year:2010"))
+        let decoded = try JSONDecoder().decode(PlaybackResume.self, from: JSONEncoder().encode(songs))
+        #expect(decoded == songs)
+        #expect(PlaybackSource.Kind.allCases.map(\.rawValue) == ["playlist", "songs", "libraryRadio"])
+        let radio = try JSONDecoder().decode(PlaybackResume.self, from: Data("""
+            {"source":"libraryRadio","trackID":9,"trackIDs":[9,10,11]}
+            """.utf8))
+        #expect(radio.source == .libraryRadio)
+        #expect(radio.trackIDs == [9, 10, 11])
+        #expect(radio.position == nil)
     }
 }

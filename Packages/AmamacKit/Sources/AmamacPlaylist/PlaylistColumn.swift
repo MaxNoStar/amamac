@@ -86,7 +86,7 @@ public enum PlaylistColumn: String, CaseIterable, Sendable, Codable {
     }
 
     /// Ordering for sorting.
-    func compare(_ a: PlaylistItem, _ b: PlaylistItem) -> ComparisonResult {
+    public func compare(_ a: PlaylistItem, _ b: PlaylistItem) -> ComparisonResult {
         func cmp<T: Comparable>(_ x: T, _ y: T) -> ComparisonResult { x < y ? .orderedAscending : (x > y ? .orderedDescending : .orderedSame) }
         let x = a.track, y = b.track
         switch self {

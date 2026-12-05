@@ -107,9 +107,13 @@ public enum PlaylistLoader {
         /// Playback position of the active item when the app quit while playing.
         public var position: Double?
         public var wasPlaying: Bool
+        /// Set when the player was playing from Songs or Library Radio instead of the playlist
+        /// (absent in sessions saved before 0.1.8).
+        public var resume: PlaybackResume?
 
         @MainActor
-        public init(model: PlaylistModel, position: Double?, wasPlaying: Bool) {
+        public init(model: PlaylistModel, position: Double?, wasPlaying: Bool, resume: PlaybackResume? = nil) {
+            self.resume = resume
             entries = model.items.map { item in
                 Entry(id: item.id.rawValue, trackId: item.source == .collection ? item.track.id : nil,
                       url: item.url.absoluteString, source: item.source,
