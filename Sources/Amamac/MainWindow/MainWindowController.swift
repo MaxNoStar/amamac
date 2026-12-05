@@ -384,7 +384,8 @@ extension MainWindowController: AppRouter {
             if !isPaneVisible(.context) { setPane(.context, visible: true) }
             context.reveal(.songs)
             (context.applet(.songs) as? SongsAppletController)?.revealPlaying()
-        case .libraryRadio: break
+        case .libraryRadio:
+            (showMediaSources(.internet) as? InternetBrowserPage)?.open(.radio)
         }
     }
 

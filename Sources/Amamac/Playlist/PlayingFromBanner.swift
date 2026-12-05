@@ -12,8 +12,14 @@ struct PlayingFromBanner: View {
         if kind != .playlist {
             HStack(spacing: 6) {
                 Image(systemName: Self.symbol(kind)).foregroundStyle(.tint).accessibilityHidden(true)
-                Text(player.isActive ? "Playing from \(Text(kind.displayName).bold())"
-                                     : "Play continues from \(Text(kind.displayName).bold())")
+                // The whole sentence when it fits, else just the source's name.
+                ViewThatFits(in: .horizontal) {
+                    Text(player.isActive ? "Playing from \(Text(kind.displayName).bold())"
+                                         : "Play continues from \(Text(kind.displayName).bold())")
+                    Text(kind.displayName).bold()
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(player.isActive ? "Playing from \(kind.displayName)" : "Play continues from \(kind.displayName)")
                 Spacer(minLength: 4)
                 Button("Show") { onShow(kind) }
                     .accessibilityLabel("Show \(kind.displayName)")

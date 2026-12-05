@@ -91,7 +91,7 @@ final class SessionController {
                   let index = items.firstIndex(where: { $0.track.id == point.trackID }) else { return }
             env.player.playSongs(items, startAt: index, state: state, position: point.position ?? 0)
         case .libraryRadio:
-            return
+            await env.libraryRadio.resume(trackIDs: point.trackIDs ?? [], current: point.trackID, position: point.position ?? 0)
         }
     }
 }

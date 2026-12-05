@@ -176,6 +176,7 @@ struct RadioView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            LibraryRadioCard(radio: model.env.libraryRadio)
             // Icons keep the five sections readable in the narrow pane; the name shows below.
             Picker("", selection: $model.section) {
                 ForEach(RadioModel.Section.allCases) { section in
