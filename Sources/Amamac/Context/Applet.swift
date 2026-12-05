@@ -4,7 +4,7 @@ import SwiftUI
 
 /// The applets the Context pane can show.
 enum AppletKind: String, CaseIterable {
-    case currentTrack, albums, wikipedia, analyzer
+    case currentTrack, albums, wikipedia, analyzer, songs
 
     var title: String {
         switch self {
@@ -12,6 +12,7 @@ enum AppletKind: String, CaseIterable {
         case .albums: "Albums"
         case .wikipedia: "Wikipedia"
         case .analyzer: "Analyzer"
+        case .songs: "Songs"
         }
     }
 
@@ -21,6 +22,7 @@ enum AppletKind: String, CaseIterable {
         case .albums: "square.stack"
         case .wikipedia: "book"
         case .analyzer: "waveform"
+        case .songs: "music.note.list"
         }
     }
 
@@ -30,6 +32,7 @@ enum AppletKind: String, CaseIterable {
         case .albums: "Other albums by the current artist"
         case .wikipedia: "Wikipedia articles about the artist, album or track"
         case .analyzer: "A spectrum analyzer"
+        case .songs: "Every song in your collection"
         }
     }
 
@@ -39,8 +42,12 @@ enum AppletKind: String, CaseIterable {
         case .albums: 280
         case .wikipedia: 520
         case .analyzer: 170
+        case .songs: 520
         }
     }
+
+    /// Fills the pane's height when it is the only expanded applet.
+    var fillsPane: Bool { self == .songs }
 
     @MainActor
     func make(env: AppEnvironment) -> Applet {
@@ -49,6 +56,7 @@ enum AppletKind: String, CaseIterable {
         case .albums: AlbumsAppletController(env: env)
         case .wikipedia: WikipediaAppletController(env: env)
         case .analyzer: AnalyzerAppletController(env: env)
+        case .songs: SongsAppletController(env: env)
         }
     }
 }

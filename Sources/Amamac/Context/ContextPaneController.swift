@@ -14,6 +14,8 @@ final class ContextPaneController: NSViewController {
     private var stripHeight: NSLayoutConstraint!
     private var applets: [AppletKind: Applet] = [:]
     private var containers: [AppletKind: AppletContainerView] = [:]
+    /// The applet that currently fills the pane (its own height is kept for when it no longer does).
+    private var filling: AppletKind?
 
     init(env: AppEnvironment) {
         self.env = env
@@ -47,6 +49,11 @@ final class ContextPaneController: NSViewController {
         scroll.autohidesScrollers = true
         scroll.drawsBackground = true
         scroll.backgroundColor = .underPageBackgroundColor
+        scroll.contentView.postsFrameChangedNotifications = true
+        NotificationCenter.default.addObserver(forName: NSView.frameDidChangeNotification, object: scroll.contentView,
+                                               queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.fitFillingApplet() }
+        }
         NSLayoutConstraint.activate([
             column.topAnchor.constraint(equalTo: document.topAnchor),
             column.leadingAnchor.constraint(equalTo: document.leadingAnchor),
@@ -129,6 +136,36 @@ final class ContextPaneController: NSViewController {
         }
         tabBar.kinds = kinds
         strip.rootView = makeStrip()
+        fitFillingApplet()
+    }
+
+    /// An applet such as Songs fills the visible height when it is the only expanded one, and
+    /// follows window resizes; otherwise every applet keeps its dragged height.
+    private func fitFillingApplet() {
+        let expanded = enabledKinds.filter { containers[$0].map { !$0.isCollapsed } ?? false }
+        let fill = expanded.count == 1 && expanded[0].fillsPane ? expanded[0] : nil
+        if let previous = filling, previous != fill, let container = containers[previous] {
+            container.setContentHeight(savedHeight(previous))
+        }
+        filling = fill
+        guard let fill, let container = containers[fill] else { return }
+        // Column insets (10 + 10), the header (28) and the resize handle (6).
+        let height = scroll.contentView.bounds.height - 20 - 28 - 6
+        container.setContentHeight(max(240, height.rounded(.down)))
+    }
+
+    private func savedHeight(_ kind: AppletKind) -> CGFloat {
+        let heights = env.settings.defaults.dictionary(forKey: AppSettings.Key.appletHeights) as? [String: Double] ?? [:]
+        return heights[kind.rawValue].map { CGFloat($0) } ?? kind.defaultHeight
+    }
+
+    /// Adds `kind` if needed, expands it and scrolls to it.
+    func reveal(_ kind: AppletKind) {
+        if !enabledKinds.contains(kind) { setEnabled(enabledKinds + [kind]) }
+        if let container = containers[kind], container.isCollapsed {
+            container.setCollapsed(false, notify: true)
+        }
+        DispatchQueue.main.async { self.scroll(to: kind) }
     }
 
     func setEnabled(_ kinds: [AppletKind]) {
@@ -137,6 +174,7 @@ final class ContextPaneController: NSViewController {
     }
 
     private func saveHeight(_ kind: AppletKind, _ height: CGFloat) {
+        guard kind != filling else { return }
         var heights = env.settings.defaults.dictionary(forKey: AppSettings.Key.appletHeights) as? [String: Double] ?? [:]
         heights[kind.rawValue] = Double(height)
         env.settings.set(heights, AppSettings.Key.appletHeights)
@@ -147,6 +185,7 @@ final class ContextPaneController: NSViewController {
         if collapsed { set.insert(kind.rawValue) } else { set.remove(kind.rawValue) }
         env.settings.set(Array(set), AppSettings.Key.collapsedApplets)
         containers[kind]?.applet.setActive(!collapsed)
+        fitFillingApplet()
     }
 
     private func makeStrip() -> AppletStrip {

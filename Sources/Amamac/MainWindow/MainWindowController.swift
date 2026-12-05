@@ -380,7 +380,11 @@ extension MainWindowController: AppRouter {
     func showPlaybackSource(_ kind: PlaybackSource.Kind) {
         switch kind {
         case .playlist: showActiveTrack()
-        case .songs, .libraryRadio: break
+        case .songs:
+            if !isPaneVisible(.context) { setPane(.context, visible: true) }
+            context.reveal(.songs)
+            (context.applet(.songs) as? SongsAppletController)?.revealPlaying()
+        case .libraryRadio: break
         }
     }
 

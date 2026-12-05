@@ -186,6 +186,7 @@ final class SnapshotRunner {
         try? await Task.sleep(for: .seconds(1))
         await checkPlayback()
         await checkAnalyzer()
+        await checkSongs()
         // Let the Wikipedia applet load its (stubbed) content.
         try? await Task.sleep(for: .seconds(1.5))
         win.contentView?.layoutSubtreeIfNeeded()
